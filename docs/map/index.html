@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f7">
+  <meta name="description" content="Explore the DSF legacy system through an interactive architecture map, file catalog, and guided tours.">
+  <link rel="icon" href="data:,">
+  <title>DSF system map</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f6f7;
+      --panel: #fff;
+      --ink: #17212b;
+      --muted: #64717d;
+      --line: #dce2e7;
+      --accent: #126a78;
+      --accent-soft: #e4f2f3;
+      --focus: #e18a28;
+      --shadow: 0 8px 26px rgb(23 33 43 / 5%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .topbar {
+      align-items: center; background: #fff; border-bottom: 1px solid var(--line);
+      display: flex; gap: 22px; justify-content: space-between; padding: 14px clamp(18px, 4vw, 56px);
+    }
+    .brand { align-items: center; display: flex; gap: 12px; min-width: max-content; }
+    .brand-mark {
+      align-items: center; background: var(--accent); border-radius: 9px; color: #fff;
+      display: grid; font-size: 13px; font-weight: 750; height: 34px; letter-spacing: .04em; width: 40px;
+    }
+    .brand-name { font-size: 14px; font-weight: 700; }
+    .brand-subtitle { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .header-links { display: flex; gap: 18px; }
+    .header-links a { color: var(--muted); font-size: 13px; text-decoration: none; }
+    .header-links a:hover { color: var(--accent); }
+    .intro { margin: 0 auto; max-width: 1500px; padding: 32px clamp(18px, 4vw, 56px) 25px; }
+    .eyebrow { color: var(--accent); font-size: 11px; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+    h1 { font-size: clamp(29px, 4vw, 43px); letter-spacing: -.04em; line-height: 1.1; margin: 9px 0 10px; }
+    .intro p { color: var(--muted); line-height: 1.6; margin: 0; max-width: 790px; }
+    .intro-note { color: var(--muted); font-size: 12px; margin-top: 12px; }
+    .workspace {
+      display: grid; gap: 16px; grid-template-columns: 220px minmax(330px, 1fr) minmax(280px, 340px);
+      margin: 0 auto; max-width: 1500px; min-height: 620px; padding: 0 clamp(18px, 4vw, 56px) 42px;
+    }
+    .rail, .canvas, .inspector { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+    .rail { align-self: start; padding: 9px; position: sticky; top: 14px; }
+    .nav-button {
+      background: transparent; border: 0; border-radius: 8px; cursor: pointer; display: flex; font-size: 13px;
+      font-weight: 600; justify-content: space-between; padding: 11px 12px; text-align: left; width: 100%;
+    }
+    .nav-button:hover, .nav-button[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+    .nav-sub { color: var(--muted); font-size: 11px; font-weight: 500; }
+    .rail-rule { border-top: 1px solid var(--line); margin: 9px 5px; }
+    .search-wrap { padding: 8px 5px 5px; }
+    .search-label { color: var(--muted); display: block; font-size: 11px; font-weight: 700; margin: 0 0 7px; }
+    .search {
+      background: #fff; border: 1px solid var(--line); border-radius: 7px; color: var(--ink);
+      font-size: 12px; padding: 10px; width: 100%;
+    }
+    .search:focus { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+    .search-help { color: var(--muted); font-size: 10px; line-height: 1.4; margin: 7px 0 0; }
+    .canvas { min-width: 0; padding: clamp(17px, 2.4vw, 27px); }
+    .canvas-heading { align-items: start; display: flex; gap: 12px; justify-content: space-between; margin-bottom: 19px; }
+    .canvas-heading h2 { font-size: 19px; letter-spacing: -.02em; margin: 0 0 5px; }
+    .canvas-heading p { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0; }
+    .count-pill, .tag {
+      background: #f0f3f5; border-radius: 999px; color: #485762; display: inline-block;
+      font-size: 10px; font-weight: 700; padding: 5px 8px; white-space: nowrap;
+    }
+    .layers { display: grid; gap: 10px; }
+    .layer-card { border: 1px solid var(--line); border-radius: 9px; padding: 13px; }
+    .layer-top { align-items: start; display: flex; gap: 10px; justify-content: space-between; }
+    .layer-card h3 { font-size: 14px; margin: 0 0 5px; }
+    .layer-card p { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0; }
+    .module-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .chip {
+      background: #fff; border: 1px solid var(--line); border-radius: 6px; cursor: pointer;
+      font-size: 11px; padding: 6px 8px;
+    }
+    .layer-browse { color: var(--accent); font-weight: 650; }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .file-list { display: grid; gap: 5px; }
+    .file-row {
+      background: #fff; border: 1px solid transparent; border-radius: 7px; cursor: pointer;
+      display: grid; gap: 4px; padding: 10px 11px; text-align: left; width: 100%;
+    }
+    .file-row:hover, .file-row[aria-pressed="true"] { background: #f5fafb; border-color: #b7d9de; }
+    .file-name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+    .file-path { color: var(--muted); font-size: 10px; overflow-wrap: anywhere; }
+    .file-meta { align-items: center; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .file-meta .tag { font-size: 9px; padding: 4px 6px; }
+    .empty { color: var(--muted); font-size: 13px; padding: 26px 8px; text-align: center; }
+    .load-more {
+      background: #fff; border: 1px solid var(--line); border-radius: 7px; color: var(--accent); cursor: pointer;
+      font-size: 12px; font-weight: 650; margin-top: 13px; padding: 10px; width: 100%;
+    }
+    .load-more:hover { border-color: var(--accent); }
+    .inspector { align-self: start; min-height: 290px; overflow: hidden; position: sticky; top: 14px; }
+    .inspector-inner { padding: 20px; }
+    .inspector-empty { color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .inspector h2 { font-size: 18px; letter-spacing: -.025em; margin: 9px 0 5px; overflow-wrap: anywhere; }
+    .detail-path { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; overflow-wrap: anywhere; }
+    .detail-description { font-size: 13px; line-height: 1.65; margin: 17px 0 12px; }
+    .detail-note { background: #f6f8f9; border-left: 3px solid #b7c5cc; border-radius: 0 6px 6px 0; color: var(--muted); font-size: 11px; line-height: 1.55; margin: 16px 0; padding: 10px 11px; }
+    .detail-links { border-top: 1px solid var(--line); display: grid; gap: 10px; margin-top: 17px; padding-top: 14px; }
+    .detail-links a { font-size: 12px; font-weight: 650; text-decoration: none; }
+    .detail-links a:hover { text-decoration: underline; }
+    .tour-card { border: 1px solid var(--line); border-radius: 9px; margin: 0 0 10px; padding: 14px; }
+    .tour-card h3 { font-size: 14px; margin: 0 0 5px; }
+    .tour-card p { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0 0 12px; }
+    .tour-start, .tour-step-button {
+      background: var(--accent); border: 0; border-radius: 6px; color: #fff; cursor: pointer;
+      font-size: 11px; font-weight: 700; padding: 8px 11px;
+    }
+    .tour-start:hover, .tour-step-button:hover { background: #0c5662; }
+    .tour-progress { color: var(--muted); font-size: 11px; margin-bottom: 12px; }
+    .tour-stop { align-items: start; border-left: 2px solid var(--line); display: grid; gap: 9px; grid-template-columns: 19px 1fr; margin-left: 8px; padding: 0 0 18px 13px; }
+    .tour-stop:last-child { border-left-color: transparent; }
+    .stop-number { align-items: center; background: #f0f3f5; border-radius: 50%; color: var(--muted); display: grid; font-size: 10px; height: 19px; justify-items: center; width: 19px; }
+    .tour-stop.is-active { border-left-color: var(--accent); }
+    .tour-stop.is-active .stop-number { background: var(--accent); color: #fff; }
+    .stop-title { font-size: 12px; font-weight: 700; }
+    .stop-description { color: var(--muted); font-size: 11px; line-height: 1.45; margin-top: 3px; }
+    .tour-controls { display: flex; gap: 8px; margin-top: 9px; }
+    .tour-secondary { background: #fff; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; font-size: 11px; padding: 8px 11px; }
+    .tour-secondary:disabled { color: #a7b0b7; cursor: default; }
+    .footer { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 0 auto; max-width: 1500px; padding: 0 clamp(18px, 4vw, 56px) 26px; }
+    @media (max-width: 1020px) {
+      .workspace { grid-template-columns: 190px minmax(0, 1fr); }
+      .inspector { grid-column: 2; position: static; }
+    }
+    @media (max-width: 680px) {
+      .topbar { align-items: stretch; flex-direction: column; gap: 12px; }
+      .header-links { flex-wrap: wrap; gap: 10px 16px; }
+      .header-links a { font-size: 11px; }
+      .workspace { display: flex; flex-direction: column; }
+      .rail { display: grid; grid-template-columns: repeat(2, 1fr); position: static; width: 100%; }
+      .search-wrap, .rail-rule { grid-column: 1 / -1; }
+      .canvas, .inspector { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">DSF</div>
+      <div><div class="brand-name">System map</div><div class="brand-subtitle">Det Sentrale Folketrygdsystemet</div></div>
+    </div>
+    <nav class="header-links" aria-label="Reference guides">
+      <a href="../ARCHITECTURE.md">Architecture</a>
+      <a href="../MODULE_STRUCTURE.md">Module guide</a>
+      <a href="../GLOSSARY.md">Glossary</a>
+    </nav>
+  </header>
+  <section class="intro">
+    <div class="eyebrow">Explore the archive</div>
+    <h1>A map through 51 years of software</h1>
+    <p>Move from the operator's screen through the system's working areas and shared data. Search the file catalog or take a short guided tour.</p>
+    <div class="intro-note" id="inventory-summary" aria-live="polite"></div>
+  </section>
+  <main class="workspace">
+    <nav class="rail" aria-label="Map sections">
+      <button class="nav-button" data-view="overview" aria-current="page">Architecture <span class="nav-sub">layers</span></button>
+      <button class="nav-button" data-view="files">File catalog <span class="nav-sub" id="file-count"></span></button>
+      <button class="nav-button" data-view="tours">Guided tours</button>
+      <div class="rail-rule"></div>
+      <div class="search-wrap">
+        <label class="search-label" for="file-search">Search all files</label>
+        <input class="search" id="file-search" type="search" autocomplete="off" placeholder="Name, path, topic…">
+        <p class="search-help">Search names, paths, module roles, and plain-English explanations.</p>
+      </div>
+    </nav>
+    <section class="canvas" id="canvas" aria-live="polite" aria-label="Map content"></section>
+    <aside class="inspector" id="inspector" aria-live="polite" aria-label="Selected item details">
+      <div class="inspector-inner inspector-empty">Choose a layer, module, file, or tour stop to see what it covers.</div>
+    </aside>
+  </main>
+  <footer class="footer">The map is an orientation aid, not a verified call graph. Where the repository guide does not describe an individual routine, the file entry says so and gives the best-supported module context.</footer>
+  <script src="catalog.js"></script>
+  <script>
+    (() => {
+      "use strict";
+      const files = window.DSF_FILES || [];
+      const layers = [
+        { id: "interaction", title: "Operator interaction", description: "CICS-facing entry points: sign-in, menus, forms, screen flow, and transaction routing." },
+        { id: "business", title: "Casework and benefits", description: "Registration, calculations, pension types, enquiries, reporting, and batch workflows." },
+        { id: "shared", title: "Shared data and utilities", description: "Common record layouts, database notes, and supporting routines used across workflows." },
+        { id: "documentation", title: "Guides and map", description: "Human-written explanations and this interactive index of the repository." }
+      ];
+      const tours = [
+        {
+          id: "first-steps", title: "Start here", duration: "5 stops",
+          intro: "Build a quick mental model: context, architecture, a first program, and the language used in the archive.",
+          stops: [
+            { path: "README.md", title: "Why this archive exists", text: "Start with the system's history and the purpose of preserving it." },
+            { path: "docs/ARCHITECTURE.md", title: "The system at a glance", text: "See the mainframe technologies and the broad transaction-based shape." },
+            { path: "src/R0010101.pli", title: "The first screen", text: "Meet the sign-in entry point that starts an operator session." },
+            { path: "src/R0010301.pli", title: "The main menu", text: "See how the operator chooses which system function to enter." },
+            { path: "docs/GLOSSARY.md", title: "Decode the vocabulary", text: "Keep Norwegian domain terms and mainframe abbreviations close at hand." }
+          ]
+        },
+        {
+          id: "transaction", title: "Follow a transaction", duration: "5 stops",
+          intro: "Trace the documented high-level route from operator sign-in into form registration and person data.",
+          stops: [
+            { path: "src/R0010101.pli", title: "Ask for an operator ID", text: "The documented sign-in screen begins the interaction." },
+            { path: "src/R0010201.pli", title: "Validate the operator", text: "The next documented step checks the user before navigation." },
+            { path: "src/R0010301.pli", title: "Choose a function", text: "The main menu directs the operator into a system area." },
+            { path: "src/R0010401.pli", title: "Start form registration", text: "This program begins the documented new-form registration route." },
+            { path: "src/R0011101.pli", title: "Enter income details", text: "This example lands in the person-registration and income workflow." }
+          ]
+        },
+        {
+          id: "benefits", title: "Explore benefit processing", duration: "5 stops",
+          intro: "Move from person information to calculation and examples of three benefit areas, then inspect the shared record layout.",
+          stops: [
+            { path: "src/R0011001.pli", title: "Person information", text: "Person records provide information used by later casework." },
+            { path: "src/R0013001.pli", title: "Core calculation routines", text: "The documented R0013 area contains shared pension calculations." },
+            { path: "src/R0014121.pli", title: "Disability benefits", text: "R0014 covers disability assessment and related benefit work." },
+            { path: "src/R0015201.pli", title: "Old-age benefits", text: "R0015 covers old-age pension calculations and processing." },
+            { path: "src/database.txt", title: "Shared person data", text: "Read the archive's field layout notes used to orient the data model." }
+          ]
+        }
+      ];
+
+      const canvas = document.getElementById("canvas");
+      const inspector = document.getElementById("inspector");
+      const search = document.getElementById("file-search");
+      const navButtons = [...document.querySelectorAll(".nav-button")];
+      let currentView = "overview";
+      let currentLayer = null;
+      let currentModule = null;
+      let selectedPath = null;
+      let activeTour = null;
+      let tourStep = 0;
+      let visibleCount = 50;
+
+      const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+      const byPath = (path) => files.find((file) => file.path === path);
+      const fileUrl = (file) => `https://github.com/johla/DSF/blob/main/${file.path.split("/").map(encodeURIComponent).join("/")}`;
+      const countsForLayer = (id) => files.filter((file) => file.layer === id).length;
+      const modulesForLayer = (id) => {
+        const groups = new Map();
+        files.filter((file) => file.layer === id).forEach((file) => {
+          if (!groups.has(file.moduleCode)) groups.set(file.moduleCode, []);
+          groups.get(file.moduleCode).push(file);
+        });
+        return [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+      };
+
+      function setView(view) {
+        currentView = view;
+        if (view !== "tours") activeTour = null;
+        navButtons.forEach((button) => {
+          if (button.dataset.view === view) button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        });
+        render();
+      }
+
+      function renderOverview() {
+        const heading = currentLayer
+          ? layers.find((layer) => layer.id === currentLayer)
+          : null;
+        const shownLayers = heading ? [heading] : layers;
+        const shownFiles = currentLayer ? files.filter((file) => file.layer === currentLayer).length : files.length;
+        const title = currentModule || (heading && heading.title) || "Architecture layers";
+        const description = currentModule
+          ? "This module grouping is based on the repository's naming and module guide. Choose it to inspect the individual file entries."
+          : heading
+            ? heading.description
+            : "A practical reading of the repository's architecture, arranged from the operator-facing entry points to shared data and guidance.";
+        canvas.innerHTML = `
+          <div class="canvas-heading"><div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(description)}</p></div><span class="count-pill">${shownFiles.toLocaleString()} files</span></div>
+          <div class="layers">${shownLayers.map((layer) => `
+            <article class="layer-card">
+              <div class="layer-top"><div><h3>${escapeHtml(layer.title)}</h3><p>${escapeHtml(layer.description)}</p></div><span class="count-pill">${countsForLayer(layer.id).toLocaleString()}</span></div>
+              <div class="module-chips"><button class="chip layer-browse" data-layer-filter="${layer.id}">Browse all ${escapeHtml(layer.title)} files</button>${modulesForLayer(layer.id).map(([code, group]) => `<button class="chip" data-module="${escapeHtml(code)}" data-layer="${layer.id}">${escapeHtml(code)} · ${escapeHtml(group[0].module)} · ${group.length}</button>`).join("")}</div>
+            </article>`).join("")}</div>
+          ${currentLayer || currentModule ? '<button class="load-more" id="show-module-files">Browse files in this selection</button>' : ""}
+        `;
+        canvas.querySelectorAll("[data-module]").forEach((button) => button.addEventListener("click", () => {
+          currentLayer = button.dataset.layer;
+          currentModule = button.dataset.module;
+          visibleCount = 50;
+          setView("files");
+        }));
+        canvas.querySelectorAll("[data-layer-filter]").forEach((button) => button.addEventListener("click", () => {
+          currentLayer = button.dataset.layerFilter;
+          currentModule = null;
+          visibleCount = 50;
+          setView("files");
+        }));
+        const browse = document.getElementById("show-module-files");
+        if (browse) browse.addEventListener("click", () => setView("files"));
+      }
+
+      function matches(file, query) {
+        const haystack = `${file.name} ${file.path} ${file.moduleCode} ${file.module} ${file.layer} ${file.description} ${file.language}`.toLowerCase();
+        return haystack.includes(query);
+      }
+
+      function renderFileList() {
+        const query = search.value.trim().toLowerCase();
+        const result = files.filter((file) =>
+          (!currentLayer || file.layer === currentLayer) &&
+          (!currentModule || file.moduleCode === currentModule) &&
+          (!query || matches(file, query))
+        );
+        const shown = result.slice(0, visibleCount);
+        canvas.innerHTML = `
+          <div class="canvas-heading"><div><h2>${currentModule ? escapeHtml(currentModule) : currentLayer ? escapeHtml(layers.find((layer) => layer.id === currentLayer).title) : "File catalog"}</h2><p>Every repository file has an entry. Search results include names, location, module context, and explanation.</p></div><span class="count-pill">${result.length.toLocaleString()} found</span></div>
+          ${shown.length ? `<div class="file-list">${shown.map((file) => `
+            <button class="file-row" data-path="${escapeHtml(file.path)}" aria-pressed="${selectedPath === file.path}">
+              <span class="file-name">${escapeHtml(file.name)}</span><span class="file-path">${escapeHtml(file.path)}</span>
+              <span class="file-meta"><span class="tag">${escapeHtml(file.moduleCode)} · ${escapeHtml(file.module)}</span><span class="tag">${escapeHtml(file.language)}</span></span>
+            </button>`).join("")}</div>` : '<div class="empty">No files match this search. Try a module code, benefit type, or filename.</div>'}
+          ${shown.length < result.length ? `<button class="load-more" id="load-more">Show ${Math.min(50, result.length - shown.length)} more (${result.length - shown.length} remaining)</button>` : ""}
+        `;
+        canvas.querySelectorAll(".file-row").forEach((button) => button.addEventListener("click", () => {
+          selectedPath = button.dataset.path;
+          renderInspector(byPath(selectedPath));
+          canvas.querySelectorAll(".file-row").forEach((row) => row.setAttribute("aria-pressed", String(row.dataset.path === selectedPath)));
+        }));
+        const more = document.getElementById("load-more");
+        if (more) more.addEventListener("click", () => { visibleCount += 50; renderFileList(); });
+        if (selectedPath && shown.some((file) => file.path === selectedPath)) renderInspector(byPath(selectedPath));
+      }
+
+      function renderInspector(file) {
+        if (!file) {
+          inspector.innerHTML = '<div class="inspector-inner inspector-empty">Choose a layer, module, file, or tour stop to see what it covers.</div>';
+          return;
+        }
+        inspector.innerHTML = `
+          <div class="inspector-inner">
+            <span class="tag">${escapeHtml(file.basis)}</span>
+            <h2>${escapeHtml(file.name)}</h2>
+            <div class="detail-path">${escapeHtml(file.path)}</div>
+            <div class="file-meta" style="margin-top:11px"><span class="tag">${escapeHtml(file.moduleCode)} · ${escapeHtml(file.module)}</span><span class="tag">${escapeHtml(file.language)}</span></div>
+            <p class="detail-description">${escapeHtml(file.description)}</p>
+            <div class="detail-note">This description distinguishes documented facts from module-level orientation. It does not claim that a complete execution path has been traced.</div>
+            <div class="detail-links"><a href="${fileUrl(file)}" target="_blank" rel="noopener noreferrer">Open this file on GitHub ↗</a></div>
+          </div>`;
+      }
+
+      function renderTours() {
+        if (!activeTour) {
+          canvas.innerHTML = `
+            <div class="canvas-heading"><div><h2>Guided tours</h2><p>Short, curated routes through the history, structure, and everyday flow of the system.</p></div></div>
+            ${tours.map((tour) => `<article class="tour-card"><span class="tag">${escapeHtml(tour.duration)}</span><h3 style="margin-top:10px">${escapeHtml(tour.title)}</h3><p>${escapeHtml(tour.intro)}</p><button class="tour-start" data-tour="${tour.id}">Start tour</button></article>`).join("")}
+          `;
+          canvas.querySelectorAll("[data-tour]").forEach((button) => button.addEventListener("click", () => {
+            activeTour = tours.find((tour) => tour.id === button.dataset.tour);
+            tourStep = 0;
+            renderTours();
+            openTourStop();
+          }));
+          return;
+        }
+        canvas.innerHTML = `
+          <div class="canvas-heading"><div><h2>${escapeHtml(activeTour.title)}</h2><p>${escapeHtml(activeTour.intro)}</p></div><button class="tour-secondary" id="all-tours">All tours</button></div>
+          <div class="tour-progress">Stop ${tourStep + 1} of ${activeTour.stops.length}</div>
+          ${activeTour.stops.map((stop, index) => `<div class="tour-stop ${index === tourStep ? "is-active" : ""}"><span class="stop-number">${index + 1}</span><div><div class="stop-title">${escapeHtml(stop.title)}</div><div class="stop-description">${escapeHtml(stop.text)}</div></div></div>`).join("")}
+          <div class="tour-controls"><button class="tour-secondary" id="tour-prev" ${tourStep === 0 ? "disabled" : ""}>Previous</button><button class="tour-step-button" id="tour-next">${tourStep === activeTour.stops.length - 1 ? "Finish" : "Next stop"}</button></div>
+        `;
+        document.getElementById("all-tours").addEventListener("click", () => { activeTour = null; renderTours(); });
+        document.getElementById("tour-prev").addEventListener("click", () => { if (tourStep > 0) { tourStep -= 1; renderTours(); openTourStop(); } });
+        document.getElementById("tour-next").addEventListener("click", () => {
+          if (tourStep < activeTour.stops.length - 1) { tourStep += 1; renderTours(); openTourStop(); }
+          else { activeTour = null; renderTours(); }
+        });
+      }
+
+      function openTourStop() {
+        if (!activeTour) return;
+        const stop = activeTour.stops[tourStep];
+        const file = byPath(stop.path);
+        if (file) {
+          selectedPath = file.path;
+          renderInspector(file);
+        } else {
+          renderInspector(null);
+          inspector.innerHTML = `<div class="inspector-inner"><span class="tag">Tour note</span><h2>${escapeHtml(stop.title)}</h2><p class="detail-description">${escapeHtml(stop.text)}</p></div>`;
+        }
+      }
+
+      function render() {
+        if (currentView === "overview") renderOverview();
+        else if (currentView === "tours") renderTours();
+        else renderFileList();
+      }
+
+      navButtons.forEach((button) => button.addEventListener("click", () => {
+        currentLayer = null;
+        currentModule = null;
+        visibleCount = 50;
+        setView(button.dataset.view);
+      }));
+      search.addEventListener("input", () => {
+        currentLayer = null;
+        currentModule = null;
+        visibleCount = 50;
+        setView("files");
+      });
+      document.getElementById("file-count").textContent = files.length.toLocaleString();
+      document.getElementById("inventory-summary").textContent = `${files.length.toLocaleString()} files indexed · ${layers.length} interpretive architecture layers · no external libraries`;
+      render();
+    })();
+  </script>
+</body>
+</html>
