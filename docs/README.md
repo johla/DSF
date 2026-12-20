@@ -6,6 +6,13 @@ This documentation package provides comprehensive analysis and guidance for the 
 
 ## What's Included
 
+### Interactive System Map
+**[Open the interactive map](map/index.html)** to browse the repository by architecture layer, search the file-by-file catalog, and follow guided tours from sign-in through the system's benefit areas. The map is a self-contained static page with no external libraries.
+
+To preview it locally from the repository root, run `python3 -m http.server 8000 --directory docs` and open `http://localhost:8000/map/`. Regenerate the file catalog after changing repository files with `python3 tools/build_map.py`; use `python3 tools/build_map.py --check` to verify it is current.
+
+The catalog includes every file in the repository. Some individual program roles are not described in the existing guides; those entries are clearly identified as module-level orientation rather than verified transaction traces.
+
 ### 1. [ARCHITECTURE.md](ARCHITECTURE.md)
 **Purpose**: High-level system understanding  
 **Content**:

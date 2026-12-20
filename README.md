@@ -41,6 +41,7 @@ This repository now includes comprehensive documentation for understanding, main
 ### System Structure
 - **[Module Structure](docs/MODULE_STRUCTURE.md)** - Detailed breakdown of all 700+ programs organized by function
 - **[Visual Diagrams](docs/DIAGRAMS.md)** - Architecture diagrams, data flows, and module relationships
+- **[Interactive System Map](docs/map/index.html)** - Browse architecture layers, search the full file catalog, or take a guided tour
 
 ## 🏗️ System Overview
 
